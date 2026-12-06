@@ -2,8 +2,9 @@ package fi.fabianadrian.operatorlevel.paper;
 
 import com.github.retrooper.packetevents.protocol.player.GameMode;
 import dev.faststats.ErrorTracker;
+import dev.faststats.FastStatsContext;
 import dev.faststats.Metrics;
-import dev.faststats.bukkit.BukkitContext;
+import dev.faststats.bukkit.FastStatsBukkit;
 import fi.fabianadrian.operatorlevel.common.OperatorLevel;
 import fi.fabianadrian.operatorlevel.common.OperatorLevelPlugin;
 import fi.fabianadrian.operatorlevel.common.level.LevelProviderManager;
@@ -28,16 +29,17 @@ public final class OperatorLevelPaper extends JavaPlugin implements OperatorLeve
 	private final OperatorLevel<Player> operatorLevel;
 	private final PaperLevelProviderManager levelProviderManager;
 	private final PaperListenerManager listenerManager;
-	private final BukkitContext context;
+	private final FastStatsContext context;
 
 	public OperatorLevelPaper() {
 		this.operatorLevel = new OperatorLevel<>(this);
 		this.listenerManager = new PaperListenerManager(this, this.operatorLevel);
 		this.levelProviderManager = new PaperLevelProviderManager(this.operatorLevel);
-		this.context = new BukkitContext.Factory(this, "0b0987345c22b4cdcbf5d606315abf17")
+		this.context = FastStatsBukkit.builder(this)
+				.token("0b0987345c22b4cdcbf5d606315abf17")
 				.errorTrackerService(ERROR_TRACKER)
 				.metrics(Metrics.Factory::create)
-				.create();
+				.build();
 	}
 
 	@Override

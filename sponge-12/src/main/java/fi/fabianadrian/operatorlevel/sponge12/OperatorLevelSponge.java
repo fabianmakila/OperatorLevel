@@ -3,8 +3,9 @@ package fi.fabianadrian.operatorlevel.sponge12;
 import com.github.retrooper.packetevents.protocol.player.GameMode;
 import com.google.inject.Inject;
 import dev.faststats.ErrorTracker;
+import dev.faststats.FastStatsContext;
 import dev.faststats.Metrics;
-import dev.faststats.sponge.SpongeContext;
+import dev.faststats.sponge.FastStatsSponge;
 import fi.fabianadrian.operatorlevel.common.OperatorLevel;
 import fi.fabianadrian.operatorlevel.common.OperatorLevelPlugin;
 import fi.fabianadrian.operatorlevel.common.level.LevelProviderManager;
@@ -45,8 +46,8 @@ public final class OperatorLevelSponge implements OperatorLevelPlugin<ServerPlay
 	private final Path configDirectory;
 	private final SpongeLevelProviderManager levelProviderManager;
 	private final SpongeListenerManager listenerManager;
-	private @Inject SpongeContext.Builder contextBuilder;
-	private @Nullable SpongeContext context = null;
+	private @Inject FastStatsSponge fastStats;
+	private @Nullable FastStatsContext context = null;
 
 	@Inject
 	public OperatorLevelSponge(
@@ -65,11 +66,12 @@ public final class OperatorLevelSponge implements OperatorLevelPlugin<ServerPlay
 
 	@Listener
 	public void onServerStart(final StartedEngineEvent<Server> event) {
-		this.context = this.contextBuilder
+		this.context = this.fastStats.builder()
 				.token("0b0987345c22b4cdcbf5d606315abf17")
 				.errorTrackerService(ERROR_TRACKER)
 				.metrics(Metrics.Factory::create)
-				.create();
+				.build();
+		this.context.ready();
 		this.operatorLevel.start();
 	}
 
